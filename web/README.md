@@ -1,0 +1,51 @@
+# MON PROF — MVP v0.1
+
+Première base fonctionnelle de MON PROF : PWA responsive, navigation, diagnostic pédagogique court, tuteur de démonstration et suivi local.
+
+## Prérequis
+- Node.js 20.9 ou supérieur
+- npm
+
+## Installation
+```bash
+npm install
+npm run dev
+```
+Copier `.env.example` en `.env.local` et y mettre la clé DeepSeek (`DEEPSEEK_API_KEY`), puis ouvrir http://localhost:3000.
+La clé reste côté serveur : le navigateur n'appelle que `/api/tuteur`.
+
+## Fonctionnalités présentes
+- Tableau de bord apprenant
+- Matières de démonstration
+- Diagnostic à choix multiples (3 questions)
+- Tuteur écrit branché sur DeepSeek via la route serveur `/api/tuteur` (réponse affichée au fil de l'eau).
+  Son comportement vient de `../PROMPT.md`, le même que l'agent Python : `npm run dev`/`build` le recopient
+  dans `lib/prompt.generated.ts` (fichier à ne pas modifier à la main).
+- Progression enregistrée dans le navigateur (localStorage)
+- Manifest PWA et service worker minimal
+- Interface responsive ordinateur / téléphone
+
+## Limites connues — prototype
+Cette livraison est un prototype frontend. Elle ne contient pas encore :
+- authentification réelle ni gestion de comptes multi-utilisateurs ;
+- base de données serveur ;
+- mémoire de l'élève côté serveur (l'historique reste dans le navigateur) ;
+- limitation de débit partagée (l'actuelle est en mémoire, 20 messages/minute par adresse IP) ;
+- contenus officiels du programme ivoirien importés et validés ;
+- paiement et quotas Freemium côté serveur ;
+- espace parent ;
+- tests automatisés ni audit de sécurité.
+
+Ne pas utiliser avec de vraies données personnelles d'élèves avant l'implémentation du backend, des contrôles d'accès et des protections adaptées aux mineurs.
+
+## Architecture cible
+Le frontend Next.js devra communiquer avec un backend sécurisé (FastAPI ou API routes selon arbitrage), PostgreSQL et un module AI Provider isolant le fournisseur LLM. Les clés API doivent rester côté serveur.
+
+## Prochaines étapes techniques
+1. Créer le backend et le schéma PostgreSQL.
+2. Ajouter l'authentification et les rôles.
+3. Construire la bibliothèque pédagogique versionnée et validée.
+4. ~~Remplacer le tuteur de démonstration par le moteur IA.~~ Fait (DeepSeek, `/api/tuteur`).
+5. Développer le moteur de maîtrise et la persistance des évaluations.
+6. Appliquer les quotas Freemium côté serveur.
+7. Ajouter tests, supervision, sauvegardes et revue sécurité.
