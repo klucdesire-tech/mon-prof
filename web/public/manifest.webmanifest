@@ -1,0 +1,10 @@
+{
+  "name": "MON PROF",
+  "short_name": "MON PROF",
+  "description": "Ton professeur particulier intelligent",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#132b52",
+  "lang": "fr"
+}
