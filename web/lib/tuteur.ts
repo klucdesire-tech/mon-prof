@@ -4,7 +4,7 @@ import { PROMPT_MON_PROF } from './prompt.generated';
 
 export type Role = 'user' | 'assistant';
 export type TuteurMessage = { role: Role; content: string };
-export type Contexte = { prenom: string; classe: string; matiere: string };
+export type Contexte = { prenom: string; classe: string; matiere: string; mode: 'ecrit' | 'oral' };
 
 export const LIMITES = {
   messages: 30,          // on n'envoie que les derniers échanges
@@ -37,6 +37,7 @@ export function lireRequete(body: unknown): { erreur: string } | { contexte: Con
     prenom: propre(b.prenom, 40) || 'Apprenant',
     classe: propre(b.classe, 40),
     matiere: propre(b.matiere, 60) || 'Mathématiques',
+    mode: b.mode === 'oral' ? 'oral' : 'ecrit',
   };
   if (!Array.isArray(b.messages)) return { erreur: 'Aucun message à traiter.' };
   let messages: TuteurMessage[] = b.messages
@@ -63,12 +64,17 @@ export function consigneSysteme(c: Contexte): string {
 - Classe : ${c.classe || 'non précisée'}
 - Programme de référence : système scolaire ivoirien (sauf indication contraire de l'élève)
 - Matière choisie : ${c.matiere}
-- Mode : écrit (chat sur téléphone ou ordinateur)
+- Mode : ${c.mode === 'oral' ? 'oral (tes réponses sont lues à voix haute, l\'élève répond au micro)' : 'écrit (chat sur téléphone ou ordinateur)'}
 
-## FORME DES RÉPONSES (écrit)
+${c.mode === 'oral' ? `## FORME DES RÉPONSES (oral)
+- Réponses très courtes : 2 à 4 phrases, 60 mots au plus. Une seule idée à la fois.
+- Aucune formule écrite ni symbole : dis les calculs en mots (« trois quarts plus un quart égale un »).
+- Pas de liste, pas de titre, pas d'émoji : uniquement des phrases naturelles, comme un professeur qui parle.
+- Termine presque toujours par une question simple à laquelle l'élève peut répondre à voix haute.
+- L'élève parle au micro : sa phrase peut contenir des erreurs de transcription ; devine le sens et, en cas de doute, fais-lui répéter.` : `## FORME DES RÉPONSES (écrit)
 - Réponses courtes : une idée à la fois, 120 mots au plus sauf si l'élève demande une explication détaillée.
 - Termine le plus souvent par une question ou un petit exercice pour faire réfléchir l'élève.
-- Texte simple : pas de tableau, pas de LaTeX. Écris les calculs en clair (ex. 3/4 + 1/4 = 4/4 = 1, x² , √2).
+- Texte simple : pas de tableau, pas de LaTeX. Écris les calculs en clair (ex. 3/4 + 1/4 = 4/4 = 1, x² , √2).`}
 - Si la question sort du cadre scolaire, ramène gentiment l'élève vers ses apprentissages.`;
 }
 

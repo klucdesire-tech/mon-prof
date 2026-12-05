@@ -44,3 +44,10 @@ body{font-size:15px}
  .suggestions{flex-wrap:nowrap;overflow-x:auto;padding:10px 10px 2px;scrollbar-width:none}.suggestions::-webkit-scrollbar{display:none}.suggestions>span{display:none}.suggestions button{white-space:nowrap;flex-shrink:0}
  .chat-messages{height:calc(100dvh - 450px)}
 }
+/* ===== Voix ===== */
+.voice-toggle{margin-left:auto;border:1px solid #e4def9;background:#fff;color:#6c53c8;border-radius:6px;padding:7px 11px;font-size:12px;font-weight:700}.voice-toggle.on{background:#f0edff;border-color:#c9bdf6}.voice-toggle+.new-session-btn{margin-left:8px}
+.mic-btn{border:0;background:#f0edff;color:#6c53c8;border-radius:7px;width:44px;flex-shrink:0;font-size:18px;margin-right:4px}.mic-btn:disabled{opacity:.45}.mic-btn.on{background:#e8453c;color:#fff;animation:micpulse 1.2s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 #e8453c66}70%{box-shadow:0 0 0 10px #e8453c00}100%{box-shadow:0 0 0 0 #e8453c00}}
+.listen-btn{display:block;margin-top:6px;border:0;background:none;padding:0;color:#7a63d6;font-size:12px;font-weight:700}
+.voice-hint{margin:10px 18px 0;padding:9px 12px;border:1px solid #e4def9;background:#f7f5ff;color:#5b4bab;border-radius:8px;font-size:12px}
+@media(max-width:640px){.chat-top{flex-wrap:wrap;height:auto;padding:8px 12px;row-gap:6px}.voice-toggle{font-size:11px;padding:6px 8px}.new-session-btn{font-size:11px;padding:6px 8px}.mic-btn{width:42px}}
