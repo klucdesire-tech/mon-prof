@@ -14,6 +14,12 @@ npm run dev
 Copier `.env.example` en `.env.local` et y mettre la clé DeepSeek (`DEEPSEEK_API_KEY`), puis ouvrir http://localhost:3000.
 La clé reste côté serveur : le navigateur n'appelle que `/api/tuteur`.
 
+### Code d'accès (version bêta)
+Tant qu'il n'y a pas de comptes, le tuteur demande un code d'accès pour protéger le crédit IA.
+Les codes valides sont dans `MONPROF_CODES_ACCES` (séparés par des virgules ; majuscules et espaces ignorés).
+En production, sans cette variable, le tuteur est fermé ; en local, il reste ouvert.
+Pour retirer l'accès à quelqu'un : enlever son code de la variable sur Vercel, puis relancer la mise en ligne.
+
 ## Fonctionnalités présentes
 - Tableau de bord apprenant
 - Matières de démonstration

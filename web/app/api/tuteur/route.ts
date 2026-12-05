@@ -1,5 +1,6 @@
 // POST /api/tuteur — fait répondre Mon Prof (DeepSeek) et renvoie le texte au fil de l'eau.
 import { configIA, consigneSysteme, depasseLimite, lireRequete } from '@/lib/tuteur';
+import { verifierAcces } from '@/lib/acces';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,10 +10,12 @@ function erreur(message: string, status: number) {
 }
 
 export async function POST(req: Request) {
+  // Le code d'accès est vérifié avant tout le reste.
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
+  const acces = verifierAcces(req, ip);
+  if (!acces.ok) return Response.json({ erreur: acces.erreur, code: acces.code }, { status: acces.status });
   const cfg = configIA();
   if (!cfg.apiKey) return erreur('Le professeur n’est pas encore configuré sur ce serveur (clé IA manquante).', 503);
-
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
   if (depasseLimite(ip)) return erreur('Tu envoies beaucoup de messages : attends une minute avant de continuer.', 429);
 
   let body: unknown;
