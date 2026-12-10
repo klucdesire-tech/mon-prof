@@ -1,4 +1,5 @@
 // Diagnostic de départ : 5 questions par matière, adaptées au cycle de l'élève.
+import { PLUS } from './diagnostic-plus';
 // Chaque question est rattachée à une notion : les notions manquées sont transmises au tuteur.
 
 export type QuestionDiag = { q: string; a: string[]; correct: number; explain: string; notion: string };
@@ -136,6 +137,34 @@ const BANQUE: Record<string, Record<Cycle, QuestionDiag[]>> = {
   },
 };
 
-export function questionsPour(matiere: string, classe: string): QuestionDiag[] {
-  return (BANQUE[matiere] || BANQUE['Mathématiques'])[cyclePour(classe)];
+/** Toutes les questions disponibles pour une matière et une classe. */
+export function banquePour(matiere: string, classe: string): QuestionDiag[] {
+  const m = BANQUE[matiere] ? matiere : 'Mathématiques';
+  const c = cyclePour(classe);
+  return [...BANQUE[m][c], ...(PLUS[m]?.[c] || [])];
 }
+
+function melanger<T>(t: T[], hasard: () => number): T[] {
+  const r = [...t];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+
+/**
+ * Tire n questions au hasard : d'abord celles qui n'ont pas été posées la dernière fois,
+ * en variant les notions ; l'ordre des réponses est aussi mélangé.
+ */
+export function tirerQuestions(matiere: string, classe: string, n = 5, dejaVues: string[] = [], hasard: () => number = Math.random): QuestionDiag[] {
+  const vues = new Set(dejaVues);
+  const toutes = melanger(banquePour(matiere, classe), hasard);
+  const ordre = [...toutes.filter(q => !vues.has(q.q)), ...toutes.filter(q => vues.has(q.q))];
+  const choix: QuestionDiag[] = []; const notions = new Set<string>();
+  for (const q of ordre) if (choix.length < n && !notions.has(q.notion)) { choix.push(q); notions.add(q.notion); }
+  for (const q of ordre) if (choix.length < n && !choix.includes(q)) choix.push(q);
+  return choix.map(q => {
+    const ordreReponses = melanger(q.a.map((_, i) => i), hasard);
+    return { ...q, a: ordreReponses.map(i => q.a[i]), correct: ordreReponses.indexOf(q.correct) };
+  });
+}
+
+export const NB_QUESTIONS_DIAG = 5;
