@@ -55,3 +55,11 @@ Le frontend Next.js devra communiquer avec un backend sécurisé (FastAPI ou API
 5. Développer le moteur de maîtrise et la persistance des évaluations.
 6. Appliquer les quotas Freemium côté serveur.
 7. Ajouter tests, supervision, sauvegardes et revue sécurité.
+
+## Programme officiel (DPFC)
+
+`lib/programme.json` contient les titres des leçons, et le mois prévu, du CP1 à la Terminale pour les mathématiques, le français, les sciences (SVT et physique-chimie) et l'anglais. Ils ont été extraits le 10/12/2026 des documents publiés par la DPFC (https://dpfc-ci.net) : progressions annuelles 2026-2027 du secondaire et programmes éducatifs du primaire.
+
+- Seuls les titres et les mois sont repris, comme repères pour le tuteur. Les PDF ne sont pas redistribués.
+- Le tuteur reçoit la liste de la classe (et de la série au lycée), la leçon choisie par l'élève et les leçons prévues ce mois-ci (`lib/programme.ts`, `blocProgramme` dans `lib/tuteur.ts`).
+- Données incomplètes : pas de sciences en CP1, CP2 et CE2 ; au primaire, pas de mois (programme, pas progression). À mettre à jour à chaque nouvelle progression annuelle.

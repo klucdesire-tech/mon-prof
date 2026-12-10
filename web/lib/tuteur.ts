@@ -1,10 +1,11 @@
 // Logique serveur du tuteur : configuration DeepSeek, consigne système, garde-fous.
 // Ce module n'est importé que par la route /api/tuteur : la clé ne quitte jamais le serveur.
 import { PROMPT_MON_PROF } from './prompt.generated';
+import { avecSerie, leconsDuMois, leconsPour, libelleLecon, nomMois, SERIES } from './programme';
 
 export type Role = 'user' | 'assistant';
 export type TuteurMessage = { role: Role; content: string };
-export type Contexte = { prenom: string; classe: string; matiere: string; mode: 'ecrit' | 'oral' };
+export type Contexte = { prenom: string; classe: string; serie: string; matiere: string; lecon: string; mode: 'ecrit' | 'oral' };
 
 export const LIMITES = {
   messages: 30,          // on n'envoie que les derniers échanges
@@ -36,7 +37,9 @@ export function lireRequete(body: unknown): { erreur: string } | { contexte: Con
   const contexte: Contexte = {
     prenom: propre(b.prenom, 40) || 'Apprenant',
     classe: propre(b.classe, 40),
+    serie: (SERIES as readonly string[]).includes(propre(b.serie, 2)) ? propre(b.serie, 2) : '',
     matiere: propre(b.matiere, 60) || 'Mathématiques',
+    lecon: propre(b.lecon, 200),
     mode: b.mode === 'oral' ? 'oral' : 'ecrit',
   };
   if (!Array.isArray(b.messages)) return { erreur: 'Aucun message à traiter.' };
@@ -56,16 +59,36 @@ export function lireRequete(body: unknown): { erreur: string } | { contexte: Con
   return { contexte, messages };
 }
 
-export function consigneSysteme(c: Contexte): string {
+/** Repères du programme officiel ivoirien pour la classe et la matière de l'élève. */
+export function blocProgramme(c: Contexte, date = new Date()): string {
+  const lecons = leconsPour(c.classe, c.serie, c.matiere);
+  if (!lecons.length) return '';
+  const classe = c.classe + (avecSerie(c.classe) && c.serie ? ' ' + c.serie : '');
+  const liste = lecons.slice(0, 45).map(l => `- ${libelleLecon(l)}${l.m ? ` (${nomMois(l.m)})` : ''}`).join('\n');
+  const choisie = lecons.find(l => libelleLecon(l) === c.lecon);
+  const duMois = leconsDuMois(lecons, date);
+  return `## PROGRAMME OFFICIEL (DPFC, Côte d'Ivoire)
+Leçons de ${c.matiere} en ${classe}, dans l'ordre de l'année${lecons.some(l => l.m) ? ' (mois prévu entre parenthèses)' : ''} :
+${liste}
+${choisie ? `\nLeçon choisie par l'élève pour cette séance : « ${libelleLecon(choisie)} ». Commence par elle et reste dessus tant que l'élève ne change pas de sujet.\n` : ''}${duMois.length ? `\nCe mois-ci (${nomMois(date.getMonth() + 1)}), la classe étudie normalement : ${duMois.map(libelleLecon).join(' ; ')}.\n` : ''}
+Utilise ces repères :
+- Emploie le vocabulaire, les notions et le niveau de ces leçons.
+- N'utilise pas de notion prévue plus tard dans l'année ou dans une classe supérieure, sauf si l'élève la demande ; dans ce cas, dis-lui que c'est une notion de plus tard.
+- Cette liste ne donne que les titres : n'invente pas le contenu officiel d'une leçon et ne cite pas de document.
+`;
+}
+
+export function consigneSysteme(c: Contexte, date = new Date()): string {
+  const programme = blocProgramme(c, date);
   return `${PROMPT_MON_PROF}
 
 ## CONTEXTE DE LA SÉANCE
 - Prénom de l'apprenant : ${c.prenom}
-- Classe : ${c.classe || 'non précisée'}
+- Classe : ${c.classe || 'non précisée'}${avecSerie(c.classe) && c.serie ? ` (série ${c.serie})` : ''}
 - Programme de référence : système scolaire ivoirien (sauf indication contraire de l'élève)
 - Matière choisie : ${c.matiere}
 - Mode : ${c.mode === 'oral' ? 'oral (tes réponses sont lues à voix haute, l\'élève répond au micro)' : 'écrit (chat sur téléphone ou ordinateur)'}
-
+${programme ? '\n' + programme : ''}
 ${c.mode === 'oral' ? `## FORME DES RÉPONSES (oral)
 - Réponses très courtes : 2 à 4 phrases, 60 mots au plus. Une seule idée à la fois.
 - Aucune formule écrite ni symbole : dis les calculs en mots (« trois quarts plus un quart égale un »).

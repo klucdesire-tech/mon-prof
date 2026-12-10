@@ -56,3 +56,9 @@ body{font-size:15px}
 .code-row{display:flex;gap:8px}.code-row input{flex:1;min-width:0;border:1px solid #d9d1f6;border-radius:8px;padding:10px;font-size:16px;letter-spacing:1px;text-transform:uppercase;background:#fff}.code-row .primary-btn{padding:10px 14px}
 .code-error{color:#a0502c;font-size:13px}
 @media(max-width:640px){.code-panel{margin:10px 10px 0}}
+/* ===== Leçon du jour (programme DPFC) ===== */
+.lesson-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e7e3f3}
+.lesson-bar label{font-weight:700;font-size:14px;color:#1f1b3a}
+.lesson-bar select{flex:1 1 260px;min-width:0;max-width:100%;font-size:15px;padding:9px 10px;border-radius:12px;border:1px solid #d9d3ee;background:#faf9ff;color:#1f1b3a}
+.lesson-bar small{flex-basis:100%;font-size:11px;color:#77738c}
+@media(max-width:640px){.lesson-bar{margin:0 10px 8px;padding:8px 10px}.lesson-bar label{font-size:13px}.lesson-bar small{display:none}}
