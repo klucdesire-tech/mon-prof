@@ -62,3 +62,18 @@ body{font-size:15px}
 .lesson-bar select{flex:1 1 260px;min-width:0;max-width:100%;font-size:15px;padding:9px 10px;border-radius:12px;border:1px solid #d9d3ee;background:#faf9ff;color:#1f1b3a}
 .lesson-bar small{flex-basis:100%;font-size:11px;color:#77738c}
 @media(max-width:640px){.lesson-bar{margin:0 10px 8px;padding:8px 10px}.lesson-bar label{font-size:13px}.lesson-bar small{display:none}}
+/* ===== Diagnostic multi-matières ===== */
+.diag-subjects{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.diag-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid #d9d3ee;background:#fff;color:#1f1b3a;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.diag-chip b{font-size:12px;padding:2px 7px;border-radius:999px;background:#eef8f1;color:#257a48}
+.diag-chip.on{background:#1f1b3a;border-color:#1f1b3a;color:#fff}
+.diag-chip.on b{background:rgba(255,255,255,.18);color:#fff}
+.diag-review{text-align:left;margin:14px 0;padding:14px 16px;border-radius:16px;background:#fff7ef;border:1px solid #f4dcc4}
+.diag-review ul{margin:8px 0;padding-left:18px}
+.diag-review li{margin:6px 0}
+.diag-review li span{display:block;font-weight:700;color:#1f1b3a}
+.diag-review li small{display:block;font-size:13px;color:#5d5873;line-height:1.45}
+.diag-review p{margin:6px 0 0;font-size:13px;color:#77738c}
+.diag-perfect{color:#257a48;font-weight:600}
+.progress-subject .diag-todo{grid-column:1/-1;margin-top:-10px;font-size:12px;color:#8a5a2b}
+@media(max-width:640px){.diag-subjects{flex-wrap:nowrap;overflow-x:auto;margin:0 10px 12px;padding-bottom:4px}.diag-chip{flex:0 0 auto;font-size:13px}}

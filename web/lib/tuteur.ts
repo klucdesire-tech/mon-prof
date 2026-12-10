@@ -5,7 +5,7 @@ import { avecSerie, leconsDuMois, leconsPour, libelleLecon, nomMois, SERIES } fr
 
 export type Role = 'user' | 'assistant';
 export type TuteurMessage = { role: Role; content: string };
-export type Contexte = { prenom: string; classe: string; serie: string; matiere: string; lecon: string; mode: 'ecrit' | 'oral' };
+export type Contexte = { prenom: string; classe: string; serie: string; matiere: string; lecon: string; mode: 'ecrit' | 'oral'; diagnostic: { score: number; aRevoir: string[] } | null };
 
 export const LIMITES = {
   messages: 30,          // on n'envoie que les derniers échanges
@@ -30,6 +30,15 @@ function propre(v: unknown, max: number): string {
   return typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max) : '';
 }
 
+function lireDiagnostic(v: unknown): Contexte['diagnostic'] {
+  if (!v || typeof v !== 'object') return null;
+  const d = v as Record<string, unknown>;
+  const score = typeof d.score === 'number' && Number.isFinite(d.score) ? Math.round(Math.min(100, Math.max(0, d.score))) : null;
+  if (score === null) return null;
+  const aRevoir = Array.isArray(d.aRevoir) ? d.aRevoir.map(x => propre(x, 80)).filter(Boolean).slice(0, 8) : [];
+  return { score, aRevoir };
+}
+
 /** Valide le corps reçu du navigateur. Renvoie une erreur lisible ou les données nettoyées. */
 export function lireRequete(body: unknown): { erreur: string } | { contexte: Contexte; messages: TuteurMessage[] } {
   if (!body || typeof body !== 'object') return { erreur: 'Requête invalide.' };
@@ -41,6 +50,7 @@ export function lireRequete(body: unknown): { erreur: string } | { contexte: Con
     matiere: propre(b.matiere, 60) || 'Mathématiques',
     lecon: propre(b.lecon, 200),
     mode: b.mode === 'oral' ? 'oral' : 'ecrit',
+    diagnostic: lireDiagnostic(b.diagnostic),
   };
   if (!Array.isArray(b.messages)) return { erreur: 'Aucun message à traiter.' };
   let messages: TuteurMessage[] = b.messages
@@ -88,7 +98,7 @@ export function consigneSysteme(c: Contexte, date = new Date()): string {
 - Programme de référence : système scolaire ivoirien (sauf indication contraire de l'élève)
 - Matière choisie : ${c.matiere}
 - Mode : ${c.mode === 'oral' ? 'oral (tes réponses sont lues à voix haute, l\'élève répond au micro)' : 'écrit (chat sur téléphone ou ordinateur)'}
-${programme ? '\n' + programme : ''}
+${c.diagnostic ? `- Diagnostic de départ en ${c.matiere} : ${c.diagnostic.score} % de bonnes réponses${c.diagnostic.aRevoir.length ? ` ; notions à revoir : ${c.diagnostic.aRevoir.join(', ')}. Quand l'occasion se présente, vérifie et consolide ces notions, sans le rappeler à l'élève à chaque message` : ' ; aucune erreur'}.\n` : ''}${programme ? '\n' + programme : ''}
 ${c.mode === 'oral' ? `## FORME DES RÉPONSES (oral)
 - Réponses très courtes : 2 à 4 phrases, 60 mots au plus. Une seule idée à la fois.
 - Aucune formule écrite ni symbole : dis les calculs en mots (« trois quarts plus un quart égale un »).
