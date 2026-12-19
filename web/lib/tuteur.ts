@@ -103,7 +103,7 @@ Types possibles (champs facultatifs entre crochets) :
 - {"type":"fraction","fractions":[{"num":3,"den":4}],"forme":"disque" ou "barre"}
 - {"type":"circuit","composants":["pile","interrupteur","lampe","resistance"]} — composants : pile, lampe, resistance, interrupteur, interrupteur_ouvert, moteur, del, diode, amperemetre (montage en série).
 - {"type":"etapes","etapes":["Évaporation","Condensation","Précipitations","Ruissellement"],"cycle":true,["titre":"Le cycle de l'eau"]} — cycle:false pour une suite d'étapes.
-Le texte de ta réponse doit rester compréhensible seul ; la figure illustre, elle ne remplace pas l'explication. Pas de figure pour une simple question de cours ou un calcul court.`;
+Ne recopie jamais une figure en tableau Markdown (un tableau de variations ou de signes s'écrit uniquement en bloc figure). Si l'élève doit trouver lui-même le résultat, ne le dessine pas d'avance : montre la figure après sa réponse ou une figure partielle. Le texte de ta réponse doit rester compréhensible seul ; la figure illustre, elle ne remplace pas l'explication. Pas de figure pour une simple question de cours ou un calcul court.`;
 
 export function consigneSysteme(c: Contexte, date = new Date()): string {
   const programme = blocProgramme(c, date);
