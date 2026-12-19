@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Manrope } from 'next/font/google';
+import 'katex/dist/katex.min.css';
 import './globals.css';
 
 // Polices servies par l'appli elle-même (pas d'appel à Google au chargement de la page).

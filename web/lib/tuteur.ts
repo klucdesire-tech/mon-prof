@@ -88,6 +88,23 @@ Utilise ces repères :
 `;
 }
 
+// Description des figures que l'appli sait dessiner (voir lib/figures.tsx). Le tuteur écrit un bloc JSON, l'appli trace.
+const FIGURES = `## FIGURES (l'appli les dessine pour toi)
+Quand un dessin aide vraiment à comprendre (courbe, tableau de variations, figure de géométrie, fraction pour un jeune élève, circuit, cycle), ajoute UN bloc (deux au plus) :
+\`\`\`figure
+{ JSON valide sur une ou plusieurs lignes, sans commentaire }
+\`\`\`
+Types possibles (champs facultatifs entre crochets) :
+- {"type":"courbe","fonctions":[{"f":"(2x+1)/(x-3)","nom":"f"}],"x":[-8,12],["y":[-6,10]],["asymptotes":{"x":[3],"y":[2]}],["points":[{"x":0,"nom":"A"}]],["tangentes":[{"x":1}]],["titre":"..."]} — f en écriture simple : 2x^2-3x+1, e^(-x), ln(x), sqrt(x), sin(x).
+- {"type":"variations","x":["-\\\\infty","3","+\\\\infty"],"derivee":["-","||","-"],"nom":"f","valeurs":["2",["-\\\\infty","+\\\\infty"],"2"]} — derivee : signe sur chaque intervalle puis "0" ou "||" sous chaque valeur intérieure de x ; valeurs : une par x, et [gauche, droite] sous une valeur interdite.
+- {"type":"signes","x":["-\\\\infty","-1","2","+\\\\infty"],"lignes":[{"nom":"x+1","s":["-","0","+","","+"]},{"nom":"x-2","s":["-","","-","0","+"]},{"nom":"produit","s":["+","0","-","0","+"]}]}
+- {"type":"geometrie","points":{"A":[0,0],"B":[4,0],"C":[0,3]},["segments":[["A","B"]]],["polygones":[["A","B","C"]]],["droites":[["A","C"]]],["demi_droites"]:[],["vecteurs":[["A","B"]]],["cercles":[{"centre":"A","rayon":2} ou {"centre":"A","passe":"B"}]],["angles":[{"sommet":"A","cotes":["B","C"],"droit":true} ou avec "texte":"60°"]],["codages":[{"segment":["A","B"],"marque":1}]],["longueurs":[{"segment":["A","B"],"texte":"4 cm"}]],["repere":true]} — coordonnées exactes et cohérentes avec l'énoncé.
+- {"type":"droite","min":-3,"max":5,"pas":1,["points":[{"x":1.5,"nom":"A"}]],["intervalles":[{"de":-1,"a":"+inf","de_inclus":true}]]}
+- {"type":"fraction","fractions":[{"num":3,"den":4}],"forme":"disque" ou "barre"}
+- {"type":"circuit","composants":["pile","interrupteur","lampe","resistance"]} — composants : pile, lampe, resistance, interrupteur, interrupteur_ouvert, moteur, del, diode, amperemetre (montage en série).
+- {"type":"etapes","etapes":["Évaporation","Condensation","Précipitations","Ruissellement"],"cycle":true,["titre":"Le cycle de l'eau"]} — cycle:false pour une suite d'étapes.
+Le texte de ta réponse doit rester compréhensible seul ; la figure illustre, elle ne remplace pas l'explication. Pas de figure pour une simple question de cours ou un calcul court.`;
+
 export function consigneSysteme(c: Contexte, date = new Date()): string {
   const programme = blocProgramme(c, date);
   return `${PROMPT_MON_PROF}
@@ -104,10 +121,14 @@ ${c.mode === 'oral' ? `## FORME DES RÉPONSES (oral)
 - Aucune formule écrite ni symbole : dis les calculs en mots (« trois quarts plus un quart égale un »).
 - Pas de liste, pas de titre, pas d'émoji : uniquement des phrases naturelles, comme un professeur qui parle.
 - Termine presque toujours par une question simple à laquelle l'élève peut répondre à voix haute.
-- L'élève parle au micro : sa phrase peut contenir des erreurs de transcription ; devine le sens et, en cas de doute, fais-lui répéter.` : `## FORME DES RÉPONSES (écrit)
+- L'élève parle au micro : sa phrase peut contenir des erreurs de transcription ; devine le sens et, en cas de doute, fais-lui répéter.
+- Tu peux ajouter une figure (bloc figure ci-dessous) : elle s'affiche à l'écran ; dis seulement « regarde la figure », sans la décrire symbole par symbole.
+${FIGURES}` : `## FORME DES RÉPONSES (écrit)
 - Réponses courtes : une idée à la fois, 120 mots au plus sauf si l'élève demande une explication détaillée.
 - Termine le plus souvent par une question ou un petit exercice pour faire réfléchir l'élève.
-- Texte simple : pas de tableau, pas de LaTeX. Écris les calculs en clair (ex. 3/4 + 1/4 = 4/4 = 1, x² , √2).`}
+- Mise en forme légère : **gras** pour l'idée clé, listes numérotées pour les étapes, tableau Markdown si utile (tableau de valeurs, proportionnalité).
+- Toute expression mathématique s'écrit en LaTeX : $...$ dans la phrase, $$...$$ seule sur sa ligne pour un calcul important. Ex. $\\dfrac{3}{4}+\\dfrac{1}{4}=1$, $$\\lim_{x \\to +\\infty} \\dfrac{2x+1}{x-3} = 2$$. Jamais de « / » pour une fraction dans une formule.
+${FIGURES}`}
 - Si la question sort du cadre scolaire, ramène gentiment l'élève vers ses apprentissages.`;
 }
 

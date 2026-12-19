@@ -77,3 +77,28 @@ body{font-size:15px}
 .diag-perfect{color:#257a48;font-weight:600}
 .progress-subject .diag-todo{grid-column:1/-1;margin-top:-10px;font-size:12px;color:#8a5a2b}
 @media(max-width:640px){.diag-subjects{flex-wrap:nowrap;overflow-x:auto;margin:0 10px 12px;padding-bottom:4px}.diag-chip{flex:0 0 auto;font-size:13px}}
+/* ===== Réponses riches : formules (KaTeX) et figures (19/12) ===== */
+.message.assistant .message-bubble{max-width:min(620px,100%)}
+.riche{line-height:1.55}.riche p{margin:0 0 .55em}.riche p:last-child{margin-bottom:0}
+.riche ul,.riche ol{margin:.2em 0 .6em;padding-left:1.35em}.riche li{margin:.15em 0}
+.riche-titre{font-weight:700;color:var(--navy);margin-top:.4em!important}
+.riche code{background:#f3f1fb;border-radius:4px;padding:1px 5px;font-size:.92em}
+.riche .math .katex{font-size:1.08em}
+.math-bloc{overflow-x:auto;overflow-y:hidden;padding:4px 2px;margin:.3em 0 .6em}.math-bloc .katex-display{margin:0}.math-bloc .katex{font-size:1.18em}
+.riche-table{overflow-x:auto;margin:.3em 0 .7em}.riche-table table{border-collapse:collapse;font-size:14px}
+.riche-table th,.riche-table td{border:1px solid #d9def0;padding:5px 10px;text-align:center}.riche-table th{background:#f5f3ff}
+.fig{margin:.5em 0 .8em;background:#fff;border:1px solid #ece8fb;border-radius:12px;padding:8px}
+.fig svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+.fig figcaption{text-align:center;font-size:13px;color:var(--muted);margin-top:4px}
+.fig-petit{font-size:14px;fill:#4a5670;font-family:var(--font-dm),sans-serif}
+.fig-txt{font-size:17px;fill:#192944;font-family:var(--font-dm),sans-serif}
+.fig-nom{font-size:17px;font-weight:700;fill:#192944;font-style:italic;font-family:Georgia,'Times New Roman',serif}
+.fig-signe{font-size:22px;font-weight:600;fill:#192944}
+.fig-crochet{font-size:22px;font-weight:700}
+.fig-erreur,.fig-attente{margin:.4em 0;padding:10px 12px;border-radius:10px;font-size:13px}
+.fig-erreur{background:#fff4ee;color:#a0502c}.fig-attente{background:#f5f3ff;color:#6c53c8}
+.fig-etapes ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fig-etapes li{display:flex;align-items:center;gap:10px;background:#f7f5ff;border-radius:10px;padding:8px 12px}
+.fig-etapes li span{flex:0 0 26px;height:26px;border-radius:50%;background:var(--purple);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.fig-etapes li:not(:last-child)::after{content:'';}
+@media(max-width:640px){.fig{padding:4px;margin-left:-4px;margin-right:-4px}.math-bloc .katex{font-size:1.05em}}

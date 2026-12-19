@@ -26,8 +26,30 @@ function voixFrancaise(): SpeechSynthesisVoice | null {
 }
 
 /** Rend un texte écrit agréable à entendre : sans symboles de mise en forme, calculs lisibles. */
+/** Formules LaTeX → mots, pour la lecture à voix haute. */
+export function latexEnMots(tex: string): string {
+  let s = tex;
+  for (let k = 0; k < 4; k++) s = s
+    .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 sur $2 ')
+    .replace(/\\sqrt\{([^{}]*)\}/g, ' racine de $1 ')
+    .replace(/\\lim_\{([^{}]*)\}/g, ' limite quand $1, de ')
+    .replace(/\\vec\{([^{}]*)\}|\\overrightarrow\{([^{}]*)\}/g, ' vecteur $1$2 ');
+  return s
+    .replace(/\\to|\\rightarrow/g, ' tend vers ').replace(/\\infty/g, " l'infini ").replace(/\\pi/g, ' pi ')
+    .replace(/\\times|\\cdot/g, ' fois ').replace(/\\div/g, ' divisé par ').replace(/\\pm/g, ' plus ou moins ')
+    .replace(/\\leq?|≤/g, ' inférieur ou égal à ').replace(/\\geq?|≥/g, ' supérieur ou égal à ').replace(/\\neq|≠/g, ' différent de ')
+    .replace(/\\approx/g, ' environ ').replace(/\\in\b/g, ' appartient à ').replace(/\\mathbb\{R\}|ℝ/g, ' R ')
+    .replace(/\^\{?2\}?/g, ' au carré ').replace(/\^\{?3\}?/g, ' au cube ').replace(/\^\{([^{}]*)\}|\^(\w)/g, ' puissance $1$2 ')
+    .replace(/_\{([^{}]*)\}|_(\w)/g, ' $1$2 ').replace(/f'\(/g, 'f prime de (').replace(/\\(left|right|displaystyle|text|mathrm)/g, ' ')
+    .replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}]/g, ' ').replace(/\s*-\s*/g, ' moins ').replace(/\s*\+\s*/g, ' plus ')
+    .replace(/<\s*/g, ' inférieur à ').replace(/>\s*/g, ' supérieur à ');
+}
+
 export function texteAEcouter(t: string): string {
   return t
+    .replace(/```[\s\S]*?(```|$)/g, ' (regarde la figure) ')
+    .replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_m, a, b) => latexEnMots(a ?? b))
+    .replace(/^\|.*\|$/gm, ' ')
     .replace(/[*_#`>|]/g, ' ')
     .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 sur $2') // sinon « 1/6 » peut être lu comme une date
     .replace(/\s*=\s*/g, ' égale ')
