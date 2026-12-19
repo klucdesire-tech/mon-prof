@@ -51,7 +51,7 @@ export function EnLigne({ texte, cle = 'l' }: { texte: string; cle?: string }) {
 
 // ---------- Blocs ----------
 type Bloc =
-  | { t: 'p'; lignes: string[] } | { t: 'titre'; texte: string } | { t: 'ul' | 'ol'; items: string[] }
+  | { t: 'p'; lignes: string[] } | { t: 'titre'; texte: string } | { t: 'ul' | 'ol'; items: string[]; sous: Record<number, { t: 'ul' | 'ol'; items: string[] }> }
   | { t: 'math'; tex: string } | { t: 'figure'; source: string; fini: boolean } | { t: 'table'; lignes: string[][] };
 
 export function decouperBlocs(src: string): Bloc[] {
@@ -103,7 +103,14 @@ export function decouperBlocs(src: string): Bloc[] {
       finP();
       const type = ul ? 'ul' : 'ol'; const prec = blocs[blocs.length - 1];
       const item = ul ? ul[1] : ol![2];
-      if (prec && prec.t === type) prec.items.push(item); else blocs.push({ t: type, items: [item] });
+      const indente = /^\s{2,}/.test(l);
+      // Ligne indentée sous une liste : sous-liste de l'élément précédent (ex. étapes d'une explication).
+      if (indente && prec && (prec.t === 'ul' || prec.t === 'ol')) {
+        const n = prec.items.length - 1, s = prec.sous[n];
+        if (s && s.t === type) s.items.push(item); else prec.sous[n] = { t: type, items: [item] };
+        continue;
+      }
+      if (prec && prec.t === type) prec.items.push(item); else blocs.push({ t: type, items: [item], sous: {} });
       continue;
     }
     // Ligne qui prolonge un élément de liste (indentée) : on l'y rattache.
@@ -125,8 +132,10 @@ export function Riche({ texte }: { texte: string }) {
         switch (b.t) {
           case 'p': return <p key={k}>{b.lignes.map((l, j) => <span key={j}>{j > 0 && <br />}<EnLigne texte={l} cle={`${k}-${j}`} /></span>)}</p>;
           case 'titre': return <p key={k} className="riche-titre"><EnLigne texte={b.texte} cle={k} /></p>;
-          case 'ul': return <ul key={k}>{b.items.map((it, j) => <li key={j}><EnLigne texte={it} cle={`${k}-${j}`} /></li>)}</ul>;
-          case 'ol': return <ol key={k}>{b.items.map((it, j) => <li key={j}><EnLigne texte={it} cle={`${k}-${j}`} /></li>)}</ol>;
+          case 'ul': case 'ol': {
+            const Liste = b.t;
+            return <Liste key={k}>{b.items.map((it, j) => { const s = b.sous[j]; const Sous = s?.t || 'ul'; return <li key={j}><EnLigne texte={it} cle={`${k}-${j}`} />{s && <Sous>{s.items.map((x, n) => <li key={n}><EnLigne texte={x} cle={`${k}-${j}-${n}`} /></li>)}</Sous>}</li>; })}</Liste>;
+          }
           case 'math': return <Formule key={k} tex={b.tex} centre />;
           case 'figure': return b.fini ? <Figure key={k} source={b.source} /> : <div key={k} className="fig-attente">✏️ Le professeur dessine une figure…</div>;
           case 'table': {

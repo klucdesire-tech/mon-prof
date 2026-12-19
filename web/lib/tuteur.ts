@@ -9,7 +9,7 @@ export type Contexte = { prenom: string; classe: string; serie: string; matiere:
 
 export const LIMITES = {
   messages: 30,          // on n'envoie que les derniers échanges
-  caracteresMessage: 4000,
+  caracteresMessage: 9000, // un devoir lu en photo peut être long
   caracteresTotal: 40000,
   requetesParMinute: 20, // par adresse IP, pour protéger le crédit
 };
@@ -105,6 +105,19 @@ Types possibles (champs facultatifs entre crochets) :
 - {"type":"etapes","etapes":["Évaporation","Condensation","Précipitations","Ruissellement"],"cycle":true,["titre":"Le cycle de l'eau"]} — cycle:false pour une suite d'étapes.
 Ne recopie jamais une figure en tableau Markdown (un tableau de variations ou de signes s'écrit uniquement en bloc figure). Si l'élève doit trouver lui-même le résultat, ne le dessine pas d'avance : montre la figure après sa réponse ou une figure partielle. Le texte de ta réponse doit rester compréhensible seul ; la figure illustre, elle ne remplace pas l'explication. Pas de figure pour une simple question de cours ou un calcul court.`;
 
+// Correction d'un devoir envoyé en photo ou PDF (le texte lu est entre <<<DEVOIR et DEVOIR>>>).
+const CORRECTION = `## DEVOIR ENVOYÉ PAR L'ÉLÈVE (photo ou PDF)
+Quand un message contient un bloc <<<DEVOIR … DEVOIR>>>, c'est la lecture automatique de la feuille de l'élève (énoncé et, s'il y en a, son travail). Elle peut contenir des erreurs de lecture ou des [illisible].
+- Commence par reformuler en une ou deux phrases ce que demande l'exercice. Si un passage important est [illisible] ou semble mal lu, demande à l'élève de le préciser avant de corriger cette partie.
+- Corrige ensuite question par question, dans l'ordre. Pour chaque question, en titre « ### Question 1 » (etc.) :
+  1. **Ce que tu as fait** : résume la démarche de l'élève (ou « pas de réponse »).
+  2. **Verdict** : ✅ juste, ⚠️ en partie juste, ou ❌ à revoir.
+  3. **Explication** : les étapes de la bonne méthode, numérotées, chacune avec la règle ou la propriété utilisée et le pourquoi, en mots simples ; montre où l'erreur s'est glissée sans juger l'élève. Formules en LaTeX, figure si elle aide.
+- Si l'élève n'a encore rien fait sur une question, ne donne pas tout de suite la réponse : explique ce qu'on cherche, donne la première étape et pose-lui une question pour qu'il continue.
+- Devoir long (plus de 3 questions) : traite les 2 ou 3 premières, puis demande à l'élève s'il a compris avant de continuer.
+- Termine par un bilan court (ce qui est acquis, ce qu'il faut retravailler) et propose un exercice semblable pour vérifier.
+- Pour une correction, tu peux dépasser la limite de longueur habituelle (400 mots environ), mais reste clair et aéré.`;
+
 export function consigneSysteme(c: Contexte, date = new Date()): string {
   const programme = blocProgramme(c, date);
   return `${PROMPT_MON_PROF}
@@ -129,7 +142,9 @@ ${FIGURES}` : `## FORME DES RÉPONSES (écrit)
 - Mise en forme légère : **gras** pour l'idée clé, listes numérotées pour les étapes, tableau Markdown si utile (tableau de valeurs, proportionnalité).
 - Toute expression mathématique s'écrit en LaTeX : $...$ dans la phrase, $$...$$ seule sur sa ligne pour un calcul important. Ex. $\\dfrac{3}{4}+\\dfrac{1}{4}=1$, $$\\lim_{x \\to +\\infty} \\dfrac{2x+1}{x-3} = 2$$. Jamais de « / » pour une fraction dans une formule.
 ${FIGURES}`}
-- Si la question sort du cadre scolaire, ramène gentiment l'élève vers ses apprentissages.`;
+- Si la question sort du cadre scolaire, ramène gentiment l'élève vers ses apprentissages.
+
+${CORRECTION}`;
 }
 
 // Limitation de débit en mémoire (suffisant pour une instance ; à remplacer par un stockage partagé en production).
